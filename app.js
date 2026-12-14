@@ -15,15 +15,12 @@ const initials = (name) => name.trim().split(/\s+/).slice(0, 2).map((part) => pa
 const escapeHTML = (value) => String(value).replace(/[&<>"']/g, (char) => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
 })[char]);
-const sampleStudents = [
-  { id: "s1", name: "Lucía Fernández", discipline: "Karate", rank: "Cinturón naranja", fee: 45, due: offsetDate(2), paid: true },
-  { id: "s2", name: "Mateo González", discipline: "Karate", rank: "Cinturón azul", fee: 45, due: offsetDate(-3), paid: false },
-  { id: "s3", name: "Sofía Martínez", discipline: "Jiu-jitsu", rank: "Faixa branca", degree: 2, fee: 50, due: offsetDate(8), paid: true },
-  { id: "s4", name: "Diego Ramírez", discipline: "Kickboxing", rank: "Intermedio", fee: 45, due: offsetDate(5), paid: true },
-  { id: "s5", name: "Valentina Torres", discipline: "Karate", rank: "Cinturón amarillo", fee: 45, due: offsetDate(-1), paid: false },
-  { id: "s6", name: "Tomás Herrera", discipline: "Jiu-jitsu", rank: "Faixa azul", degree: 1, fee: 50, due: offsetDate(12), paid: true },
-  { id: "s7", name: "Camila Rojas", discipline: "Kickboxing", rank: "Principiante", fee: 45, due: offsetDate(3), paid: true },
-];
+const seededStudents = new Map([
+  ["s1", "Lucía Fernández"], ["s2", "Mateo González"], ["s3", "Sofía Martínez"],
+  ["s4", "Diego Ramírez"], ["s5", "Valentina Torres"], ["s6", "Tomás Herrera"],
+  ["s7", "Camila Rojas"],
+]);
+const seededPayments = new Map([["p1", "s1"], ["p2", "s3"], ["p3", "s4"], ["p4", "s6"], ["p5", "s7"]]);
 const DEFAULT_DISCIPLINE_NAMES = [
   "Karate", "Jiu-jitsu", "Taekwondo", "Judo", "Kickboxing", "Muay Thai",
   "Boxeo", "MMA", "Aikido", "Lucha olímpica", "Sambo", "Capoeira",
@@ -195,18 +192,15 @@ function normalizeDisciplines(saved, students, seedPopular = false) {
 }
 const freshState = () => ({
   academy: { name: "Kensei Dojo", currency: "$", teacherTitle: "sensei" },
-  students: sampleStudents,
-  disciplines: normalizeDisciplines(DEFAULT_DISCIPLINE_NAMES.map((name) => makeDiscipline(name)), sampleStudents),
+  students: [],
+  disciplines: normalizeDisciplines(DEFAULT_DISCIPLINE_NAMES.map((name) => makeDiscipline(name)), []),
   disciplineCatalogInitialized: true,
   theme: "light",
-  attendance: {
-    [todayISO]: { s1: "present", s2: "present", s3: "absent", s4: "present", s5: "absent", s6: "present" },
-  },
-  payments: sampleStudents.filter((student) => student.paid).map((student, index) => ({
-    id: `p${index + 1}`, studentId: student.id, amount: student.fee,
-    date: todayISO.slice(0, 8) + "01",
-  })),
+  attendance: {},
+  payments: [],
 });
+
+let shouldPersistSeedCleanup = false;
 
 function loadState() {
   try {
@@ -215,6 +209,22 @@ function loadState() {
     const parsed = JSON.parse(saved);
     if (!parsed || !Array.isArray(parsed.students) || !parsed.academy || !Array.isArray(parsed.payments)) {
       throw new Error("Los datos guardados no tienen el formato esperado.");
+    }
+    const removedSeedIds = new Set(parsed.students
+      .filter((student) => student && seededStudents.get(student.id) === student.name)
+      .map((student) => student.id));
+    if (removedSeedIds.size) {
+      parsed.students = parsed.students.filter((student) => !removedSeedIds.has(student.id));
+      parsed.payments = parsed.payments.filter((payment) => {
+        if (!payment) return false;
+        const seededStudentId = seededPayments.get(payment.id);
+        return !seededStudentId || !removedSeedIds.has(seededStudentId) || payment.studentId !== seededStudentId;
+      });
+      parsed.attendance = parsed.attendance && typeof parsed.attendance === "object" ? parsed.attendance : {};
+      Object.values(parsed.attendance).forEach((records) => {
+        if (records && typeof records === "object") removedSeedIds.forEach((id) => { delete records[id]; });
+      });
+      shouldPersistSeedCleanup = true;
     }
     return {
       academy: { ...parsed.academy, teacherTitle: String(parsed.academy.teacherTitle || "sensei") },
@@ -987,6 +997,7 @@ $("#today-label").textContent = today.toLocaleDateString("es", { day: "numeric",
 $("#welcome-date").textContent = dateText.toLocaleUpperCase("es");
 $("#footer-year").textContent = new Date().getFullYear();
 renderAll();
+if (shouldPersistSeedCleanup) saveState();
 
 if ("serviceWorker" in navigator && location.protocol !== "file:") {
   window.addEventListener("load", () => {
