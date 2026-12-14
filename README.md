@@ -8,9 +8,7 @@ Serve this folder over HTTP, then open the local address in a browser. The servi
 
 ## Publish with GitHub Pages
 
-1. Push these files to a new GitHub repository on the `main` or `master` branch. Do not include `.venv`.
-2. In the repository, open **Settings → Pages** and select **GitHub Actions** as the build and deployment source.
-3. The included workflow deploys the static app. Open the Pages URL on the phone over HTTPS.
+The public site is served from the `gh-pages` branch at [https://ddiego94.github.io/DojoFlow/](https://ddiego94.github.io/DojoFlow/). The `main` branch holds the application source. To publish changes, copy the static app files to the root of `gh-pages` and push that branch. Do not include `.venv`.
 
 ## Install on a phone
 
