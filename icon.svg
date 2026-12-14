@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="dojo" x1="10" y1="7" x2="53" y2="58" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#dff58c"/>
+      <stop offset="1" stop-color="#a8d75c"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="19" fill="url(#dojo)"/>
+  <path d="M32 6 53 16v16c0 12-8 21-21 27C19 53 11 44 11 32V16L32 6Z" fill="#17231c"/>
+  <path d="M22 24h20M24 24v15m16-15v15M19 40h26M27 40l-6 10m22-10 6 10" fill="none" stroke="#dff58c" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+  <path d="M22 33h20v5H22z" fill="#dff58c"/>
+</svg>
