@@ -14,6 +14,7 @@ Serve this folder over HTTP, then open the local address in a browser. The servi
 
 ## Install on a phone
 
+- **Open DojoFlow:** [https://ddiego94.github.io/DojoFlow/](https://ddiego94.github.io/DojoFlow/)
 - **Android:** open the HTTPS URL in Chrome and choose **Install app** or **Add to Home screen**.
 - **iPhone:** open the HTTPS URL in Safari, tap **Share**, then **Add to Home Screen**.
 
