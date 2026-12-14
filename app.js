@@ -242,6 +242,8 @@ function loadState() {
 }
 
 let state = loadState();
+let currentView = "dashboard";
+history.replaceState({ ...(history.state && typeof history.state === "object" ? history.state : {}), dojoFlowView: currentView }, "", location.href);
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 const currency = (amount) => `${state.academy.currency || "$"}${Number(amount || 0).toLocaleString("es", { maximumFractionDigits: 0 })}`;
@@ -625,7 +627,18 @@ function setSidebarOpen(open) {
   $("#mobile-menu").setAttribute("aria-label", open ? "Cerrar menú" : "Abrir menú");
 }
 
-function navigate(view) {
+function navigate(view, updateHistory = true) {
+  const previousView = currentView;
+  if (updateHistory && view !== previousView) {
+    if (view === "dashboard" && history.state?.dojoFlowView) {
+      history.back();
+    } else if (view !== "dashboard" && previousView === "dashboard") {
+      history.pushState({ ...(history.state && typeof history.state === "object" ? history.state : {}), dojoFlowView: view }, "", location.href);
+    } else if (view !== "dashboard") {
+      history.replaceState({ ...(history.state && typeof history.state === "object" ? history.state : {}), dojoFlowView: view }, "", location.href);
+    }
+  }
+  currentView = view;
   const names = { dashboard: "Resumen", students: "Alumnos", disciplines: "Disciplinas", belts: "Cinturones", attendance: "Asistencia", payments: "Pagos" };
   $$(".view").forEach((section) => section.classList.toggle("active", section.id === `view-${view}`));
   $$(".nav-item[data-view]").forEach((button) => button.classList.toggle("active", button.dataset.view === view));
@@ -637,6 +650,15 @@ function navigate(view) {
   if (view === "belts") renderBelts();
   if (view === "disciplines") renderDisciplineCatalog();
 }
+
+window.addEventListener("popstate", (event) => {
+  const targetView = event.state?.dojoFlowView;
+  if (targetView && targetView !== currentView) {
+    navigate(targetView, false);
+  } else if (!targetView && currentView !== "dashboard") {
+    navigate("dashboard", false);
+  }
+});
 
 function recordPayment(studentId) {
   const student = state.students.find((item) => item.id === studentId);
